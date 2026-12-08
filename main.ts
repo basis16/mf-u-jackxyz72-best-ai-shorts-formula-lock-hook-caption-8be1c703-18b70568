@@ -17,13 +17,24 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 // 279 characters (ASCII), verified by test.sh. No trailing newline: the
 // sealed scorer counts 1-280 characters, so the file holds exactly this.
+// Round 2 revision: the hook now carries a concrete stake (-$412?) as its
+// open loop, the caption rule adds one-line layout, the "one thing that went
+// wrong" is a timestamped loss (05:40) instead of a vague failure, and the
+// series line names what actually carries over (same locks, new trade/day).
 const ENTRY =
-  "0-2s: alarm 06:00; VO+txt 'My AI traded all night--then broke.' " +
-  "CAPS: word-by-word bold white, yellow $/nums, low. " +
-  "2-8 02:00 buy, 8-14 03:30 sell, 14-20 05:00 glitch, 20-26 failure, " +
+  "0-2s: alarm VO+txt 'My AI traded all night--then broke-$412?' " +
+  "CAPS: word-by-word 1-line, yellow $/nums low. " +
+  "2-8 02:00 buy, 8-14 03:30 sell, 14-20 05:00 glitch, 20-26 05:40 loss, " +
   "26-30 balance+'Tomorrow: fixed?' " +
   "TOOLS: CapCut auto-cap, 1.5s cuts. " +
-  "SERIES: same locks, new Q/day";
+  "SERIES: same locks, new trade/day";
+
+// Guard the sealed scorer's gate at build time: 1-280 characters, not
+// whitespace-only, and no accidental leading/trailing whitespace or newline
+// sneaking in through a future edit of the string above.
+if (ENTRY.length < 1 || ENTRY.length > 280 || !/\S/.test(ENTRY) || ENTRY !== ENTRY.trim()) {
+  throw new Error(`entry is ${ENTRY.length} chars (need 1-280, non-blank, trimmed)`);
+}
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
